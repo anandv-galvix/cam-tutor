@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maths Unit Test — Cambridge Primary Stage 5</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Trebuchet MS',Arial,sans-serif;background:#fffdf5;min-height:100vh;}
+.screen{display:none;} .screen.active{display:block;}
+
+/* WELCOME */
+.welcome-wrap{max-width:860px;margin:0 auto;padding:28px 20px;}
+.welcome-header{background:linear-gradient(135deg,#d97706 0%,#f59e0b 55%,#fbbf24 100%);color:white;border-radius:20px;padding:28px 24px;text-align:center;margin-bottom:26px;box-shadow:0 6px 24px rgba(217,119,6,0.3);}
+.welcome-header h1{font-size:26px;margin-bottom:6px;}
+.welcome-header p{font-size:14px;opacity:0.9;}
+.unit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.unit-card{background:white;border-radius:16px;padding:18px 14px;box-shadow:0 3px 14px rgba(0,0,0,0.08);text-align:center;border:3px solid transparent;}
+.uc-icon{font-size:36px;margin-bottom:8px;}
+.uc-title{font-size:13px;font-weight:bold;color:#222;margin-bottom:4px;line-height:1.4;}
+.uc-sub{font-size:11px;color:#888;}
+.info-strips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+.istrip{flex:1;min-width:100px;background:white;border-radius:14px;padding:13px 10px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,0.07);}
+.istrip-icon{font-size:22px;margin-bottom:5px;}
+.istrip-t{font-size:13px;font-weight:bold;color:#333;}
+.istrip-s{font-size:11px;color:#888;margin-top:2px;}
+.start-btn{width:100%;padding:16px;border:none;border-radius:16px;font-size:18px;font-weight:bold;cursor:pointer;font-family:inherit;background:#d97706;color:white;transition:all 0.25s;}
+.start-btn:hover{background:#b45309;transform:scale(1.02);}
+
+/* TEST SCREEN */
+.paper-wrap{max-width:860px;margin:0 auto;padding:0 16px 40px;}
+.paper-top-bar{background:linear-gradient(135deg,#d97706,#f59e0b);color:white;padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:100;box-shadow:0 4px 12px rgba(217,119,6,0.3);}
+.paper-title-block{flex:1;}
+.paper-title-block h2{font-size:17px;margin-bottom:2px;}
+.paper-title-block p{font-size:12px;opacity:0.85;}
+.timer-block{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.18);border-radius:50px;padding:8px 16px;}
+.timer-num{font-size:22px;font-weight:bold;font-family:'Courier New',monospace;min-width:54px;}
+.timer-num.warn{color:#fff176;}
+.timer-num.danger{color:#ff6b6b;animation:blink 0.6s infinite alternate;}
+@keyframes blink{from{opacity:1}to{opacity:0.4}}
+.marks-block{background:rgba(255,255,255,0.18);border-radius:50px;padding:8px 16px;font-size:14px;font-weight:bold;}
+
+.section-header{border-radius:14px;padding:14px 20px;margin:22px 0 14px;color:white;display:flex;align-items:center;gap:10px;}
+.sec-a{background:linear-gradient(135deg,#d97706,#f59e0b);}
+.sec-b{background:linear-gradient(135deg,#667eea,#764ba2);}
+.sec-c{background:linear-gradient(135deg,#0f766e,#14b8a6);}
+.sec-d{background:linear-gradient(135deg,#db2777,#f472b6);}
+.sec-icon{font-size:28px;}
+.sec-info h3{font-size:16px;margin-bottom:2px;}
+.sec-info p{font-size:12px;opacity:0.85;}
+
+.question-block{background:white;border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,0.07);}
+.q-label{font-size:12px;font-weight:bold;color:#888;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.mark-badge{background:#fff3e0;color:#d97706;padding:2px 9px;border-radius:20px;font-size:11px;}
+.q-text{font-size:16px;font-weight:bold;color:#1a1a1a;margin-bottom:14px;line-height:1.6;}
+
+.mcq-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mcq-opt{padding:11px 14px;border:2.5px solid #e0e0e0;border-radius:12px;font-size:14px;background:white;cursor:pointer;text-align:left;font-family:inherit;transition:all 0.2s;font-weight:500;display:flex;align-items:flex-start;gap:9px;}
+.mcq-opt:hover:not(:disabled){border-color:#d97706;background:#fff8e1;}
+.mcq-opt:disabled{cursor:default;}
+.opt-ltr{width:24px;height:24px;border-radius:50%;background:#e0e0e0;color:#555;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;}
+.mcq-opt.correct{background:#e8f5e9!important;border-color:#43a047!important;}
+.mcq-opt.correct .opt-ltr{background:#43a047;color:white;}
+.mcq-opt.wrong{background:#ffebee!important;border-color:#e53935!important;}
+.mcq-opt.wrong .opt-ltr{background:#e53935;color:white;}
+
+.answer-textarea{width:100%;border:2px solid #e0e0e0;border-radius:12px;padding:12px 14px;font-size:14px;font-family:inherit;resize:vertical;min-height:90px;outline:none;transition:border-color 0.2s;}
+.answer-textarea:focus{border-color:#d97706;}
+.answer-textarea.large{min-height:130px;}
+.submit-answer-btn{margin-top:10px;padding:10px 22px;border:none;border-radius:50px;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit;background:#d97706;color:white;transition:all 0.2s;}
+.submit-answer-btn:hover{background:#b45309;}
+.submit-answer-btn:disabled{background:#bdbdbd;cursor:default;}
+.model-answer-box{background:#fefce8;border-radius:12px;padding:14px 16px;margin-top:12px;border-left:4px solid #f59e0b;display:none;animation:fadeIn 0.3s;}
+.model-answer-box.show{display:block;}
+.model-header{font-size:12px;font-weight:bold;color:#b45309;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}
+.model-text{font-size:14px;color:#333;line-height:1.7;}
+.self-mark-row{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.self-mark-label{font-size:13px;font-weight:bold;color:#555;}
+.mark-btn{padding:7px 16px;border:2px solid #ccc;border-radius:50px;background:white;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit;transition:all 0.2s;}
+.mark-btn:hover{border-color:#d97706;background:#fff8e1;color:#d97706;}
+.mark-btn.chosen{background:#d97706;color:white;border-color:#d97706;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.finish-bar{background:white;border-top:1px solid #e0e0e0;padding:18px 20px;text-align:center;margin-top:20px;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.07);}
+.finish-btn{padding:14px 36px;border:none;border-radius:16px;font-size:17px;font-weight:bold;cursor:pointer;font-family:inherit;background:#2e7d32;color:white;transition:all 0.25s;margin:0 6px;}
+.finish-btn:hover{background:#1b5e20;transform:scale(1.03);}
+.print-btn{padding:14px 28px;border:none;border-radius:16px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;background:#546e7a;color:white;transition:all 0.25s;margin:0 6px;}
+.print-btn:hover{background:#37474f;}
+
+/* RESULTS */
+.results-wrap{max-width:860px;margin:0 auto;padding:28px 20px;}
+.result-hero{background:linear-gradient(135deg,#d97706,#f59e0b);color:white;border-radius:20px;padding:32px 24px;text-align:center;margin-bottom:22px;box-shadow:0 6px 24px rgba(217,119,6,0.3);}
+.result-stars{font-size:48px;margin-bottom:10px;}
+.result-score-big{font-size:68px;font-weight:bold;line-height:1;}
+.result-out-of{font-size:16px;opacity:0.9;margin:6px 0 12px;}
+.result-msg{font-size:22px;font-weight:bold;margin-bottom:6px;}
+.result-sub{font-size:14px;opacity:0.9;line-height:1.6;}
+.breakdown{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px;}
+.bcard{flex:1;min-width:130px;background:white;border-radius:16px;padding:18px 14px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.bcard-icon{font-size:28px;margin-bottom:6px;}
+.bcard-score{font-size:26px;font-weight:bold;color:#d97706;}
+.bcard-label{font-size:12px;color:#888;margin-top:4px;}
+.revise-box{background:white;border-radius:16px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.07);margin-bottom:20px;}
+.revise-title{font-size:16px;font-weight:bold;color:#333;margin-bottom:14px;}
+.revise-item{background:#fff8e1;border-radius:10px;padding:10px 14px;margin-bottom:8px;border-left:4px solid #f59e0b;font-size:14px;color:#555;}
+.results-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.ra-btn{flex:1;min-width:130px;padding:13px 18px;border:none;border-radius:50px;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit;transition:all 0.25s;text-align:center;}
+.ra-btn:hover{transform:scale(1.04);}
+.btn-green{background:#43a047;color:white;}
+.btn-orange{background:#d97706;color:white;}
+.btn-grey{background:#546e7a;color:white;}
+
+@media print {
+  .paper-top-bar,.section-header,.submit-answer-btn,.self-mark-row,.finish-bar,.model-answer-box { display: none !important; }
+  body{background:white;}
+  .paper-wrap{padding:0;max-width:100%;}
+  .question-block{border:1px solid #ccc;box-shadow:none;break-inside:avoid;margin-bottom:10px;}
+  .mcq-opts{display:block;}
+  .mcq-opt{border:1px solid #999;margin-bottom:4px;}
+  .answer-textarea{border:1px solid #999;min-height:80px;}
+  .print-section-header{display:block!important;}
+}
+.print-section-header{display:none;font-size:16px;font-weight:bold;margin:18px 0 8px;border-bottom:2px solid #333;padding-bottom:6px;}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div class="screen active" id="screen-welcome">
+  <div class="welcome-wrap">
+    <div class="welcome-header">
+      <h1>➕ Cambridge Primary Maths</h1>
+      <p>Unit Test — Stage 5 &nbsp;|&nbsp; Units 1–4 combined &nbsp;|&nbsp; Simulate a real exam!</p>
+    </div>
+    <div class="unit-grid">
+      <div class="unit-card"><div class="uc-icon">🔢</div><div class="uc-title">Unit 1<br>The Number System</div><div class="uc-sub">10 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">🔺</div><div class="uc-title">Unit 2<br>2D Shapes &amp; Symmetry</div><div class="uc-sub">10 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">📈</div><div class="uc-title">Unit 3<br>Numbers &amp; Sequences</div><div class="uc-sub">10 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">📊</div><div class="uc-title">Unit 4<br>Averages</div><div class="uc-sub">10 marks</div></div>
+    </div>
+    <div class="info-strips">
+      <div class="istrip"><div class="istrip-icon">📝</div><div class="istrip-t">40 marks</div><div class="istrip-s">total</div></div>
+      <div class="istrip"><div class="istrip-icon">⏱️</div><div class="istrip-t">50 min</div><div class="istrip-s">time limit</div></div>
+      <div class="istrip"><div class="istrip-icon">❓</div><div class="istrip-t">20 questions</div><div class="istrip-s">4 sections</div></div>
+    </div>
+    <button class="start-btn" onclick="startPaper()">🚀 Start Unit Test</button>
+  </div>
+</div>
+
+<!-- TEST -->
+<div class="screen" id="screen-paper">
+  <div class="paper-top-bar">
+    <div class="paper-title-block">
+      <h2>Maths Unit Test — Units 1–4</h2>
+      <p>Cambridge Primary Stage 5</p>
+    </div>
+    <div class="timer-block">⏱️ <span class="timer-num" id="timerNum">50:00</span></div>
+    <div class="marks-block">🏆 <span id="marksEarned">0</span> / 40</div>
+  </div>
+  <div class="paper-wrap" id="paperBody"></div>
+  <div class="finish-bar">
+    <button class="finish-btn" onclick="finishPaper()">✅ Finish &amp; See My Score</button>
+    <button class="print-btn" onclick="window.print()">🖨️ Print Paper</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="screen-results">
+  <div class="results-wrap">
+    <div class="result-hero">
+      <div class="result-stars" id="resultStars"></div>
+      <div class="result-score-big" id="resultScoreBig">0</div>
+      <div class="result-out-of">out of 40 marks</div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="result-sub" id="resultSub"></div>
+    </div>
+    <div class="breakdown" id="breakdownRow"></div>
+    <div class="revise-box" id="reviseBox" style="display:none;">
+      <div class="revise-title">📚 Worth revising</div>
+      <div id="reviseList"></div>
+    </div>
+    <div class="results-actions">
+      <button class="ra-btn btn-green" onclick="location.reload()">🔄 Try Again</button>
+      <button class="ra-btn btn-orange" onclick="window.print()">🖨️ Print Results</button>
+      <button class="ra-btn btn-grey" onclick="location.href='index.html'">🏠 Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── QUESTION DATA ──────────────────────────────────────────────
+const sections = [
+  {
+    id:'a', label:'Section A', title:'Unit 1 — The Number System', icon:'🔢', cls:'sec-a',
+    questions:[
+      { type:'mcq', marks:1, text:'In the number 45 678.9, what is the value of the digit 6?',
+        options:['6','60','600','6000'], correct:2 },
+      { type:'mcq', marks:1, text:'Round 7.6 metres to the nearest whole number.',
+        options:['7 m','7.5 m','8 m','8.5 m'], correct:2 },
+      { type:'short', marks:2, text:'Decompose 23 405.08 into its place value parts (like the example: 12 345.67 = 10 000 + 2 000 + 300 + 40 + 5 + 0.6 + 0.07).',
+        model:'23 405.08 = 20 000 + 3 000 + 400 + 0 + 5 + 0.0 + 0.08' },
+      { type:'short', marks:3, text:'What is 4.7 × 1000? Explain what happens to the digits.',
+        model:'4.7 × 1000 = 4700. Multiplying by 1000 shifts every digit 3 places to the left.' },
+      { type:'extended', marks:3, text:'Explain the rule for rounding a decimal to the nearest whole number, and use it to round 12.5 kg.',
+        model:'If the tenths digit is 0–4, round down (keep the whole number). If the tenths digit is 5–9, round up (add 1). 12.5 kg has tenths digit 5, so it rounds up to 13 kg.' }
+    ]
+  },
+  {
+    id:'b', label:'Section B', title:'Unit 2 — 2D Shapes & Symmetry', icon:'🔺', cls:'sec-b',
+    questions:[
+      { type:'mcq', marks:1, text:'Which triangle has all three sides equal?',
+        options:['Scalene','Isosceles','Equilateral','Right-angled'], correct:2 },
+      { type:'mcq', marks:1, text:'What do the three angles in any triangle always add up to?',
+        options:['90°','180°','270°','360°'], correct:1 },
+      { type:'short', marks:2, text:'Can a triangle have two right angles? Explain why or why not.',
+        model:'No. All three angles in a triangle add up to 180°. Two right angles would already total 180°, leaving nothing for the third angle — so it is impossible.' },
+      { type:'short', marks:3, text:'How many lines of symmetry does an equilateral triangle have? Describe what a "line of symmetry" means.',
+        model:'An equilateral triangle has 3 lines of symmetry. A line of symmetry divides a shape into two halves that are mirror images of each other — if you fold along the line, both halves match exactly.' },
+      { type:'extended', marks:3, text:'A Rangoli pattern looks the same when folded along 4 different lines. How many lines of symmetry does it have, and why might symmetry be useful in art and design?',
+        model:'It has 4 lines of symmetry. Symmetry is useful in art and design because it creates balance and makes patterns look neat, pleasing and easy to repeat.' }
+    ]
+  },
+  {
+    id:'c', label:'Section C', title:'Unit 3 — Numbers & Sequences', icon:'📈', cls:'sec-c',
+    questions:[
+      { type:'mcq', marks:1, text:'What is the term-to-term rule for the sequence 8, 16, 24, 32…?',
+        options:['Add 4','Add 8','Multiply by 2','Add 16'], correct:1 },
+      { type:'mcq', marks:1, text:'A sequence starts at 1 with jump size +4. What is the 10th term?',
+        options:['37','40','41','36'], correct:0 },
+      { type:'short', marks:2, text:'A sequence starts at −15 and adds 11 each time. Write the first 5 terms.',
+        model:'−15, −4, 7, 18, 29' },
+      { type:'short', marks:3, text:'Pierre counts back from 88 in steps of 8: 88, 80, 72, 64… Will the number 1 ever appear? Explain how you know without counting all the way.',
+        model:'No. Every term in the sequence is a multiple of 8 (88 = 11×8, 80 = 10×8, etc.). Since 1 is not a multiple of 8, it can never appear.' },
+      { type:'extended', marks:3, text:'Explain the difference between square numbers and triangular numbers, and give one example of a number (other than 1) that is both.',
+        model:'A square number is made by multiplying a number by itself and can be arranged into a square of dots (e.g. 4, 9, 16). A triangular number is made by arranging dots into a triangle, where each row has one more dot than the last (e.g. 3, 6, 10). 36 is an example of a number that is both square (6²) and triangular.' }
+    ]
+  },
+  {
+    id:'d', label:'Section D', title:'Unit 4 — Averages', icon:'📊', cls:'sec-d',
+    questions:[
+      { type:'mcq', marks:1, text:'What is the "mode" of a set of data?',
+        options:['The middle value','The value that appears most often','The largest value','The total of all values'], correct:1 },
+      { type:'mcq', marks:1, text:'What is the mode of this data set: 8, 9, 9, 8, 9, 8, 9?',
+        options:['8','9','8.5','There is no mode'], correct:1 },
+      { type:'short', marks:2, text:'Find the median of this data set: 5, 3, 9, 3, 7 (sort them first!).',
+        model:'Sorted: 3, 3, 5, 7, 9 → the middle value is 5, so the median is 5.' },
+      { type:'short', marks:3, text:'A shop sells gloves in sizes 1, 2, 3 and 4. In one day it sells: 1, 2, 3, 4, 1, 4, 4, 2, 4. Find the mode and explain why it is useful to the shopkeeper.',
+        model:'Mode = size 4 (sold 4 times, more than any other size). It is useful because it tells the shopkeeper the most popular size, so they know to stock up on more size 4 gloves.' },
+      { type:'extended', marks:3, text:'Describe a real-life situation where the median would be a better average to use than the mode, and explain why.',
+        model:'Example: comparing typical house prices in a street. The median is better than the mode because house prices are rarely exactly the same, so there may be no mode (or an unhelpful one), while the median always gives a sensible "middle" value even with a few very high or low prices.' }
+    ]
+  }
+];
+
+let totalMarks = 0;
+sections.forEach(s => s.questions.forEach(q => totalMarks += q.marks));
+let earned = 0;
+const sectionScores = {}; // id -> {earned, total}
+sections.forEach(s => sectionScores[s.id] = {earned:0, total: s.questions.reduce((a,q)=>a+q.marks,0)});
+
+let timerSeconds = 50*60;
+let timerInterval = null;
+
+function startPaper(){
+  renderPaper();
+  document.getElementById('screen-welcome').classList.remove('active');
+  document.getElementById('screen-paper').classList.add('active');
+  timerInterval = setInterval(tick, 1000);
+}
+
+function tick(){
+  timerSeconds--;
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  const el = document.getElementById('timerNum');
+  el.textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  el.classList.remove('warn','danger');
+  if(timerSeconds<=300) el.classList.add('danger');
+  else if(timerSeconds<=600) el.classList.add('warn');
+  if(timerSeconds<=0){ clearInterval(timerInterval); finishPaper(); }
+}
+
+function renderPaper(){
+  const body = document.getElementById('paperBody');
+  let html = '';
+  sections.forEach((sec, si) => {
+    html += `<div class="print-section-header">${sec.label}: ${sec.title}</div>`;
+    html += `<div class="section-header ${sec.cls}"><div class="sec-icon">${sec.icon}</div><div class="sec-info"><h3>${sec.label}: ${sec.title}</h3><p>${sec.questions.reduce((a,q)=>a+q.marks,0)} marks</p></div></div>`;
+    sec.questions.forEach((q, qi) => {
+      const qid = `${sec.id}${qi}`;
+      html += `<div class="question-block" id="qb-${qid}">`;
+      html += `<div class="q-label">Question ${qi+1} <span class="mark-badge">${q.marks} mark${q.marks>1?'s':''}</span></div>`;
+      html += `<div class="q-text">${q.text}</div>`;
+      if(q.type === 'mcq'){
+        html += `<div class="mcq-opts">`;
+        q.options.forEach((opt, oi) => {
+          const ltr = String.fromCharCode(65+oi);
+          html += `<button class="mcq-opt" onclick="answerMcq('${sec.id}',${qi},${oi},this)"><span class="opt-ltr">${ltr}</span><span>${opt}</span></button>`;
+        });
+        html += `</div>`;
+      } else {
+        const large = q.type === 'extended' ? ' large' : '';
+        html += `<textarea class="answer-textarea${large}" id="ta-${qid}" placeholder="Type your answer here..."></textarea>`;
+        html += `<button class="submit-answer-btn" id="sb-${qid}" onclick="revealModel('${sec.id}',${qi})">Show Model Answer</button>`;
+        html += `<div class="model-answer-box" id="mb-${qid}"><div class="model-header">✅ Model Answer</div><div class="model-text">${q.model}</div>`;
+        html += `<div class="self-mark-row"><span class="self-mark-label">How did you do?</span>`;
+        html += `<button class="mark-btn" onclick="selfMark('${sec.id}',${qi},${q.marks},this)">Full marks (${q.marks})</button>`;
+        if(q.marks>1) html += `<button class="mark-btn" onclick="selfMark('${sec.id}',${qi},${Math.ceil(q.marks/2)},this)">Partly right (${Math.ceil(q.marks/2)})</button>`;
+        html += `<button class="mark-btn" onclick="selfMark('${sec.id}',${qi},0,this)">Not quite (0)</button>`;
+        html += `</div></div>`;
+      }
+      html += `</div>`;
+    });
+  });
+  body.innerHTML = html;
+}
+
+function answerMcq(secId, qi, oi, btn){
+  const sec = sections.find(s=>s.id===secId);
+  const q = sec.questions[qi];
+  if(btn.disabled) return;
+  const container = btn.parentElement;
+  const buttons = container.querySelectorAll('.mcq-opt');
+  buttons.forEach(b=>b.disabled=true);
+  buttons[q.correct].classList.add('correct');
+  if(oi === q.correct){
+    updateScore(secId, q.marks);
+  } else {
+    btn.classList.add('wrong');
+  }
+}
+
+function revealModel(secId, qi){
+  const qid = `${secId}${qi}`;
+  document.getElementById('mb-'+qid).classList.add('show');
+  document.getElementById('sb-'+qid).disabled = true;
+}
+
+function selfMark(secId, qi, marks, btn){
+  const row = btn.parentElement;
+  row.querySelectorAll('.mark-btn').forEach(b=>b.classList.remove('chosen'));
+  btn.classList.add('chosen');
+  const key = secId+qi;
+  if(row.dataset.awarded !== undefined){
+    updateScore(secId, -parseInt(row.dataset.awarded));
+  }
+  row.dataset.awarded = marks;
+  updateScore(secId, marks);
+}
+
+function updateScore(secId, delta){
+  earned += delta;
+  sectionScores[secId].earned += delta;
+  document.getElementById('marksEarned').textContent = earned;
+}
+
+function finishPaper(){
+  clearInterval(timerInterval);
+  document.getElementById('screen-paper').classList.remove('active');
+  document.getElementById('screen-results').classList.add('active');
+  const pct = Math.round((earned/totalMarks)*100);
+  document.getElementById('resultScoreBig').textContent = earned;
+  let stars = pct>=90?'⭐⭐⭐⭐⭐':pct>=75?'⭐⭐⭐⭐':pct>=60?'⭐⭐⭐':pct>=40?'⭐⭐':'⭐';
+  document.getElementById('resultStars').textContent = stars;
+  let msg, sub;
+  if(pct>=90){ msg='Outstanding! 🎉'; sub='You have a brilliant grasp of all four units!'; }
+  else if(pct>=75){ msg='Great job! 👏'; sub='Strong understanding — just a few gaps to polish.'; }
+  else if(pct>=60){ msg='Good effort! 💪'; sub='You know a lot — a bit more practice will help.'; }
+  else if(pct>=40){ msg='Keep practising! 📖'; sub='Review the units below and try again.'; }
+  else { msg="Let's go over this together 🌱"; sub="Revisit the lessons — you'll improve fast with practice!"; }
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultSub').textContent = sub;
+
+  let bhtml = '';
+  const revise = [];
+  sections.forEach(sec => {
+    const sc = sectionScores[sec.id];
+    bhtml += `<div class="bcard"><div class="bcard-icon">${sec.icon}</div><div class="bcard-score">${sc.earned}/${sc.total}</div><div class="bcard-label">${sec.title.split(' — ')[1]}</div></div>`;
+    if(sc.earned/sc.total < 0.6) revise.push(sec.title.split(' — ')[1]);
+  });
+  document.getElementById('breakdownRow').innerHTML = bhtml;
+
+  if(revise.length){
+    document.getElementById('reviseBox').style.display = 'block';
+    document.getElementById('reviseList').innerHTML = revise.map(r=>`<div class="revise-item">📌 ${r}</div>`).join('');
+  }
+}
+</script>
+</body>
+</html>
