@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>French Unit Test — Grade IV (SNBP)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Trebuchet MS',Arial,sans-serif;background:#fffdf5;min-height:100vh;}
+.screen{display:none;} .screen.active{display:block;}
+
+/* WELCOME */
+.welcome-wrap{max-width:860px;margin:0 auto;padding:28px 20px;}
+.welcome-header{background:linear-gradient(135deg,#0f3d91 0%,#1d4ed8 55%,#e63946 100%);color:white;border-radius:20px;padding:28px 24px;text-align:center;margin-bottom:26px;box-shadow:0 6px 24px rgba(15,61,145,0.3);}
+.welcome-header h1{font-size:26px;margin-bottom:6px;}
+.welcome-header p{font-size:14px;opacity:0.92;}
+.unit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.unit-card{background:white;border-radius:16px;padding:18px 14px;box-shadow:0 3px 14px rgba(0,0,0,0.08);text-align:center;border:3px solid transparent;}
+.uc-icon{font-size:36px;margin-bottom:8px;}
+.uc-title{font-size:13px;font-weight:bold;color:#222;margin-bottom:4px;line-height:1.4;}
+.uc-sub{font-size:11px;color:#888;}
+.info-strips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+.istrip{flex:1;min-width:100px;background:white;border-radius:14px;padding:13px 10px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,0.07);}
+.istrip-icon{font-size:22px;margin-bottom:5px;}
+.istrip-t{font-size:13px;font-weight:bold;color:#333;}
+.istrip-s{font-size:11px;color:#888;margin-top:2px;}
+.start-btn{width:100%;padding:16px;border:none;border-radius:16px;font-size:18px;font-weight:bold;cursor:pointer;font-family:inherit;background:#0f3d91;color:white;transition:all 0.25s;}
+.start-btn:hover{background:#0b2c6b;transform:scale(1.02);}
+
+/* TEST SCREEN */
+.paper-wrap{max-width:860px;margin:0 auto;padding:0 16px 40px;}
+.paper-top-bar{background:linear-gradient(135deg,#0f3d91,#1d4ed8);color:white;padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:100;box-shadow:0 4px 12px rgba(15,61,145,0.3);}
+.paper-title-block{flex:1;}
+.paper-title-block h2{font-size:17px;margin-bottom:2px;}
+.paper-title-block p{font-size:12px;opacity:0.85;}
+.timer-block{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.18);border-radius:50px;padding:8px 16px;}
+.timer-num{font-size:22px;font-weight:bold;font-family:'Courier New',monospace;min-width:54px;}
+.timer-num.warn{color:#fff176;}
+.timer-num.danger{color:#ff6b6b;animation:blink 0.6s infinite alternate;}
+@keyframes blink{from{opacity:1}to{opacity:0.4}}
+.marks-block{background:rgba(255,255,255,0.18);border-radius:50px;padding:8px 16px;font-size:14px;font-weight:bold;}
+
+.section-header{border-radius:14px;padding:14px 20px;margin:22px 0 14px;color:white;display:flex;align-items:center;gap:10px;}
+.sec-a{background:linear-gradient(135deg,#2563eb,#60a5fa);}
+.sec-b{background:linear-gradient(135deg,#e63946,#f4978e);}
+.sec-c{background:linear-gradient(135deg,#15803d,#4ade80);}
+.sec-d{background:linear-gradient(135deg,#d97706,#fbbf24);}
+.sec-e{background:linear-gradient(135deg,#7c3aed,#a78bfa);}
+.sec-f{background:linear-gradient(135deg,#0f766e,#2dd4bf);}
+.sec-g{background:linear-gradient(135deg,#be185d,#f472b6);}
+.sec-icon{font-size:28px;}
+.sec-info h3{font-size:16px;margin-bottom:2px;}
+.sec-info p{font-size:12px;opacity:0.85;}
+
+.passage-box{background:white;border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,0.07);border-left:5px solid #7c3aed;}
+.passage-title{font-size:17px;font-weight:bold;color:#4c1d95;margin-bottom:10px;}
+.passage-line{display:flex;gap:12px;font-size:14px;line-height:1.7;color:#333;padding:1px 0;}
+
+.question-block{background:white;border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,0.07);}
+.q-label{font-size:12px;font-weight:bold;color:#888;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.mark-badge{background:#e0e7ff;color:#1d4ed8;padding:2px 9px;border-radius:20px;font-size:11px;}
+.q-text{font-size:16px;font-weight:bold;color:#1a1a1a;margin-bottom:14px;line-height:1.6;}
+
+.mcq-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mcq-opt{padding:11px 14px;border:2.5px solid #e0e0e0;border-radius:12px;font-size:14px;background:white;cursor:pointer;text-align:left;font-family:inherit;transition:all 0.2s;font-weight:500;display:flex;align-items:flex-start;gap:9px;}
+.mcq-opt:hover:not(:disabled){border-color:#1d4ed8;background:#eff6ff;}
+.mcq-opt:disabled{cursor:default;}
+.opt-ltr{width:24px;height:24px;border-radius:50%;background:#e0e0e0;color:#555;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;}
+.mcq-opt.correct{background:#e8f5e9!important;border-color:#43a047!important;}
+.mcq-opt.correct .opt-ltr{background:#43a047;color:white;}
+.mcq-opt.wrong{background:#ffebee!important;border-color:#e53935!important;}
+.mcq-opt.wrong .opt-ltr{background:#e53935;color:white;}
+
+.answer-textarea{width:100%;border:2px solid #e0e0e0;border-radius:12px;padding:12px 14px;font-size:14px;font-family:inherit;resize:vertical;min-height:60px;outline:none;transition:border-color 0.2s;}
+.answer-textarea:focus{border-color:#1d4ed8;}
+.answer-textarea.large{min-height:150px;}
+.submit-answer-btn{margin-top:10px;padding:10px 22px;border:none;border-radius:50px;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit;background:#1d4ed8;color:white;transition:all 0.2s;}
+.submit-answer-btn:hover{background:#1e40af;}
+.submit-answer-btn:disabled{background:#bdbdbd;cursor:default;}
+.model-answer-box{background:#fefce8;border-radius:12px;padding:14px 16px;margin-top:12px;border-left:4px solid #f59e0b;display:none;animation:fadeIn 0.3s;}
+.model-answer-box.show{display:block;}
+.model-header{font-size:12px;font-weight:bold;color:#b45309;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}
+.model-text{font-size:14px;color:#333;line-height:1.7;white-space:pre-line;}
+.self-mark-row{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.self-mark-label{font-size:13px;font-weight:bold;color:#555;}
+.mark-btn{padding:7px 16px;border:2px solid #ccc;border-radius:50px;background:white;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit;transition:all 0.2s;}
+.mark-btn:hover{border-color:#1d4ed8;background:#eff6ff;color:#1d4ed8;}
+.mark-btn.chosen{background:#1d4ed8;color:white;border-color:#1d4ed8;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.finish-bar{background:white;border-top:1px solid #e0e0e0;padding:18px 20px;text-align:center;margin-top:20px;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.07);}
+.finish-btn{padding:14px 36px;border:none;border-radius:16px;font-size:17px;font-weight:bold;cursor:pointer;font-family:inherit;background:#2e7d32;color:white;transition:all 0.25s;margin:0 6px;}
+.finish-btn:hover{background:#1b5e20;transform:scale(1.03);}
+.print-btn{padding:14px 28px;border:none;border-radius:16px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;background:#546e7a;color:white;transition:all 0.25s;margin:0 6px;}
+.print-btn:hover{background:#37474f;}
+
+/* RESULTS */
+.results-wrap{max-width:860px;margin:0 auto;padding:28px 20px;}
+.result-hero{background:linear-gradient(135deg,#0f3d91,#e63946);color:white;border-radius:20px;padding:32px 24px;text-align:center;margin-bottom:22px;box-shadow:0 6px 24px rgba(15,61,145,0.3);}
+.result-stars{font-size:48px;margin-bottom:10px;}
+.result-score-big{font-size:68px;font-weight:bold;line-height:1;}
+.result-out-of{font-size:16px;opacity:0.9;margin:6px 0 12px;}
+.result-msg{font-size:22px;font-weight:bold;margin-bottom:6px;}
+.result-sub{font-size:14px;opacity:0.9;line-height:1.6;}
+.breakdown{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px;}
+.bcard{flex:1;min-width:130px;background:white;border-radius:16px;padding:18px 14px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.bcard-icon{font-size:28px;margin-bottom:6px;}
+.bcard-score{font-size:26px;font-weight:bold;color:#1d4ed8;}
+.bcard-label{font-size:12px;color:#888;margin-top:4px;}
+.revise-box{background:white;border-radius:16px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.07);margin-bottom:20px;}
+.revise-title{font-size:16px;font-weight:bold;color:#333;margin-bottom:14px;}
+.revise-item{background:#eff6ff;border-radius:10px;padding:10px 14px;margin-bottom:8px;border-left:4px solid #1d4ed8;font-size:14px;color:#555;}
+.results-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.ra-btn{flex:1;min-width:130px;padding:13px 18px;border:none;border-radius:50px;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit;transition:all 0.25s;text-align:center;}
+.ra-btn:hover{transform:scale(1.04);}
+.btn-green{background:#43a047;color:white;}
+.btn-purple{background:#1d4ed8;color:white;}
+.btn-grey{background:#546e7a;color:white;}
+
+@media print {
+  .paper-top-bar,.section-header,.submit-answer-btn,.self-mark-row,.finish-bar,.model-answer-box { display: none !important; }
+  body{background:white;}
+  .paper-wrap{padding:0;max-width:100%;}
+  .question-block,.passage-box{border:1px solid #ccc;box-shadow:none;break-inside:avoid;margin-bottom:10px;}
+  .mcq-opts{display:block;}
+  .mcq-opt{border:1px solid #999;margin-bottom:4px;}
+  .answer-textarea{border:1px solid #999;min-height:60px;}
+  .print-section-header{display:block!important;}
+}
+.print-section-header{display:none;font-size:16px;font-weight:bold;margin:18px 0 8px;border-bottom:2px solid #333;padding-bottom:6px;}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div class="screen active" id="screen-welcome">
+  <div class="welcome-wrap">
+    <div class="welcome-header">
+      <h1>🇫🇷 French Unit Test</h1>
+      <p>Grade IV · SNBP World School, Rahatani · Le contrôle français &amp; le projet pour le week-end</p>
+    </div>
+    <div class="unit-grid">
+      <div class="unit-card"><div class="uc-icon">🔤</div><div class="uc-title">Les Articles</div><div class="uc-sub">8 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">🌍</div><div class="uc-title">Les Nationalités</div><div class="uc-sub">6 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">👥</div><div class="uc-title">Le Pluriel</div><div class="uc-sub">5 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">✏️</div><div class="uc-title">Corrigez les fautes</div><div class="uc-sub">4 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">📖</div><div class="uc-title">Lecture</div><div class="uc-sub">4 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">📅</div><div class="uc-title">Jours &amp; Verbes</div><div class="uc-sub">6 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">✍️</div><div class="uc-title">Production écrite</div><div class="uc-sub">6 marks</div></div>
+    </div>
+    <div class="info-strips">
+      <div class="istrip"><div class="istrip-icon">📝</div><div class="istrip-t">39 marks</div><div class="istrip-s">total</div></div>
+      <div class="istrip"><div class="istrip-icon">⏱️</div><div class="istrip-t">40 min</div><div class="istrip-s">time limit</div></div>
+      <div class="istrip"><div class="istrip-icon">❓</div><div class="istrip-t">7 sections</div><div class="istrip-s">whole syllabus</div></div>
+    </div>
+    <button class="start-btn" onclick="startPaper()">🚀 Commençons ! Start Unit Test</button>
+  </div>
+</div>
+
+<!-- TEST -->
+<div class="screen" id="screen-paper">
+  <div class="paper-top-bar">
+    <div class="paper-title-block">
+      <h2>French Unit Test — Grade IV</h2>
+      <p>SNBP World School, Rahatani · 2026-27</p>
+    </div>
+    <div class="timer-block">⏱️ <span class="timer-num" id="timerNum">40:00</span></div>
+    <div class="marks-block">🏆 <span id="marksEarned">0</span> / 39</div>
+  </div>
+  <div class="paper-wrap" id="paperBody"></div>
+  <div class="finish-bar">
+    <button class="finish-btn" onclick="finishPaper()">✅ Finish &amp; See My Score</button>
+    <button class="print-btn" onclick="window.print()">🖨️ Print Paper</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="screen-results">
+  <div class="results-wrap">
+    <div class="result-hero">
+      <div class="result-stars" id="resultStars"></div>
+      <div class="result-score-big" id="resultScoreBig">0</div>
+      <div class="result-out-of">out of 39 marks</div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="result-sub" id="resultSub"></div>
+    </div>
+    <div class="breakdown" id="breakdownRow"></div>
+    <div class="revise-box" id="reviseBox" style="display:none;">
+      <div class="revise-title">📚 Worth revising</div>
+      <div id="reviseList"></div>
+    </div>
+    <div class="results-actions">
+      <button class="ra-btn btn-green" onclick="location.reload()">🔄 Try Again</button>
+      <button class="ra-btn btn-purple" onclick="window.print()">🖨️ Print Results</button>
+      <button class="ra-btn btn-grey" onclick="location.href='index.html'">🏠 Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ramPassage = { title:'Lisez le texte — Salut, je m\'appelle Ram !', lines:[
+  'Salut ! Je m\'appelle Ram. J\'ai deux amis. Ils s\'appellent Rakesh et Sonia.',
+  'Rakesh habite à Delhi. Il est indien. Sonia habite à Venise. Elle est italienne.',
+  'Rakesh a dix ans et Sonia a douze ans. Ils aiment les bonbons et le croissant au chocolat.'
+]};
+
+const sections = [
+  { id:'a', label:'Section A', title:'Les Articles (Défini &amp; Indéfini)', icon:'🔤', cls:'sec-a',
+    questions:[
+      { type:'mcq', marks:1, text:'C\'est ______ crayon. (a pencil — anyone\'s)', options:['un','une','le','la'], correct:0 },
+      { type:'mcq', marks:1, text:'C\'est ______ crayon de Anish. (Anish\'s own pencil)', options:['un','une','le','la'], correct:2 },
+      { type:'mcq', marks:1, text:'Ce sont ______ chocolats. (some chocolates)', options:['des','les','un','une'], correct:0 },
+      { type:'mcq', marks:1, text:'Ce sont ______ chocolats de Manuel. (Manuel\'s chocolates)', options:['des','les','un','une'], correct:1 },
+      { type:'mcq', marks:1, text:'Voilà des feuilles pour ______ contrôle. (the test — already known)', options:['un','le','la','les'], correct:1 },
+      { type:'mcq', marks:1, text:'Manya a ______ livre de français. (a book — not specific)', options:['un','le','la','les'], correct:0 },
+      { type:'mcq', marks:1, text:'______ mère de Caroline est professeure. (Caroline\'s mother — specific person)', options:['Un','Une','La','Les'], correct:2 },
+      { type:'mcq', marks:1, text:'______ Allemagne est un beau pays. (Germany — country name starting with a vowel)', options:['Le','La','L\'','Les'], correct:2 }
+    ]
+  },
+  { id:'b', label:'Section B', title:'Les Nationalités — Masculin &amp; Féminin', icon:'🌍', cls:'sec-b',
+    questions:[
+      { type:'short', marks:1, text:'Le Portugal → écrivez la nationalité au masculin ET au féminin.', model:'masculin : portugais · féminin : portugaise' },
+      { type:'short', marks:1, text:'Le Japon → écrivez la nationalité au masculin ET au féminin.', model:'masculin : japonais · féminin : japonaise' },
+      { type:'short', marks:1, text:'L\'Inde → écrivez la nationalité au masculin ET au féminin.', model:'masculin : indien · féminin : indienne' },
+      { type:'short', marks:1, text:'L\'Angleterre → écrivez la nationalité au masculin ET au féminin.', model:'masculin : anglais · féminin : anglaise' },
+      { type:'short', marks:1, text:'La Suisse → écrivez la nationalité au masculin ET au féminin.', model:'masculin : suisse · féminin : suisse (same word for both!)' },
+      { type:'short', marks:1, text:'L\'Oman → écrivez la nationalité au masculin ET au féminin.', model:'masculin : omanais · féminin : omanaise' }
+    ]
+  },
+  { id:'c', label:'Section C', title:'Mettez au pluriel', icon:'👥', cls:'sec-c',
+    questions:[
+      { type:'short', marks:1, text:'Le cahier est mince.', model:'Les cahiers sont minces.' },
+      { type:'short', marks:1, text:'L\'homme est grand.', model:'Les hommes sont grands.' },
+      { type:'short', marks:1, text:'L\'enfant est intelligent.', model:'Les enfants sont intelligents.' },
+      { type:'short', marks:1, text:'Le croissant est bon.', model:'Les croissants sont bons.' },
+      { type:'short', marks:1, text:'Sameera a le livre d\'histoire.', model:'Sameera a les livres d\'histoire.' }
+    ]
+  },
+  { id:'d', label:'Section D', title:'Corrigez les fautes', icon:'✏️', cls:'sec-d',
+    questions:[
+      { type:'short', marks:1, text:'Il est américainnes.', model:'Il est américain.' },
+      { type:'short', marks:1, text:'Le femme indien est belle.', model:'La femme indienne est belle.' },
+      { type:'short', marks:1, text:'Vous avons deux voiture.', model:'Vous avez deux voitures.' },
+      { type:'short', marks:1, text:'Abdullah habite en Arabie saoudite. Il est saoudiens.', model:'Abdullah habite en Arabie saoudite. Il est saoudien.' }
+    ]
+  },
+  { id:'e', label:'Section E', title:'Lecture — Compréhension', icon:'📖', cls:'sec-e', passage: ramPassage,
+    questions:[
+      { type:'mcq', marks:1, text:'Rakesh habite à...', options:['Delhi','Venise','Paris','Mumbai'], correct:0 },
+      { type:'mcq', marks:1, text:'Sonia est...', options:['indienne','italienne','française','anglaise'], correct:1 },
+      { type:'short', marks:1, text:'Vrai ou Faux : Rakesh est italien.', model:'Faux — Rakesh est indien.' },
+      { type:'short', marks:1, text:'Quel âge a Sonia ?', model:'Sonia a douze ans.' }
+    ]
+  },
+  { id:'f', label:'Section F', title:'Les Jours de la Semaine &amp; les Verbes', icon:'📅', cls:'sec-f',
+    questions:[
+      { type:'short', marks:1, text:'Écrivez le jour de la semaine qui commence par \'J\'.', model:'jeudi' },
+      { type:'short', marks:1, text:'Quel est le troisième (3rd) jour de la semaine ?', model:'mercredi' },
+      { type:'short', marks:1, text:'Quel est le deuxième (2nd) jour de la semaine ?', model:'mardi' },
+      { type:'short', marks:1, text:'Conjuguez le verbe être : Je ______', model:'Je suis' },
+      { type:'short', marks:1, text:'Conjuguez le verbe avoir : Nous ______', model:'Nous avons' },
+      { type:'short', marks:1, text:'Conjuguez le verbe être : Ils ______', model:'Ils sont' }
+    ]
+  },
+  { id:'g', label:'Section G', title:'Production Écrite', icon:'✍️', cls:'sec-g',
+    questions:[
+      { type:'extended', marks:6, text:'Décrivez votre cousin ou cousine en six phrases. Mentionnez : son nom, son âge, la ville, le pays et la nationalité. (Describe your cousin in six sentences — name, age, city, country, nationality.)',
+        model:'Example:\nIl s\'appelle Parth.\nIl a dix ans.\nIl habite à Pune en Inde.\nIl est indien.\nIl est étudiant.\nIl est grand et intelligent.\n\n(6 marks: 1 mark for each correct sentence — name, age, city/country, nationality, plus two more descriptive sentences.)' }
+    ]
+  }
+];
+
+let totalMarks = 0;
+sections.forEach(s => s.questions.forEach(q => totalMarks += q.marks));
+let earned = 0;
+const sectionScores = {};
+sections.forEach(s => sectionScores[s.id] = {earned:0, total: s.questions.reduce((a,q)=>a+q.marks,0)});
+
+let timerSeconds = 40*60;
+let timerInterval = null;
+
+function startPaper(){
+  renderPaper();
+  document.getElementById('screen-welcome').classList.remove('active');
+  document.getElementById('screen-paper').classList.add('active');
+  timerInterval = setInterval(tick, 1000);
+}
+
+function tick(){
+  timerSeconds--;
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  const el = document.getElementById('timerNum');
+  el.textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  el.classList.remove('warn','danger');
+  if(timerSeconds<=300) el.classList.add('danger');
+  else if(timerSeconds<=600) el.classList.add('warn');
+  if(timerSeconds<=0){ clearInterval(timerInterval); finishPaper(); }
+}
+
+function renderPassage(p){
+  let html = `<div class="passage-box"><div class="passage-title">${p.title}</div>`;
+  p.lines.forEach(line=>{
+    html += `<div class="passage-line"><span>${line}</span></div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+function renderPaper(){
+  const body = document.getElementById('paperBody');
+  let html = '';
+  sections.forEach((sec, si) => {
+    html += `<div class="print-section-header">${sec.label}: ${sec.title}</div>`;
+    html += `<div class="section-header ${sec.cls}"><div class="sec-icon">${sec.icon}</div><div class="sec-info"><h3>${sec.label}: ${sec.title}</h3><p>${sec.questions.reduce((a,q)=>a+q.marks,0)} marks</p></div></div>`;
+    if(sec.passage) html += renderPassage(sec.passage);
+    sec.questions.forEach((q, qi) => {
+      const qid = `${sec.id}${qi}`;
+      html += `<div class="question-block" id="qb-${qid}">`;
+      html += `<div class="q-label">Question ${qi+1} <span class="mark-badge">${q.marks} mark${q.marks>1?'s':''}</span></div>`;
+      html += `<div class="q-text">${q.text}</div>`;
+      if(q.type === 'mcq'){
+        html += `<div class="mcq-opts">`;
+        q.options.forEach((opt, oi) => {
+          const ltr = String.fromCharCode(65+oi);
+          html += `<button class="mcq-opt" onclick="answerMcq('${sec.id}',${qi},${oi},this)"><span class="opt-ltr">${ltr}</span><span>${opt}</span></button>`;
+        });
+        html += `</div>`;
+      } else {
+        const large = q.type === 'extended' ? ' large' : '';
+        html += `<textarea class="answer-textarea${large}" id="ta-${qid}" placeholder="Type your answer here..."></textarea>`;
+        html += `<button class="submit-answer-btn" id="sb-${qid}" onclick="revealModel('${sec.id}',${qi})">Show Model Answer</button>`;
+        html += `<div class="model-answer-box" id="mb-${qid}"><div class="model-header">✅ Model Answer</div><div class="model-text">${q.model}</div>`;
+        html += `<div class="self-mark-row"><span class="self-mark-label">How did you do?</span>`;
+        html += `<button class="mark-btn" onclick="selfMark('${sec.id}',${qi},${q.marks},this)">Full marks (${q.marks})</button>`;
+        if(q.marks>1) html += `<button class="mark-btn" onclick="selfMark('${sec.id}',${qi},${Math.ceil(q.marks/2)},this)">Partly right (${Math.ceil(q.marks/2)})</button>`;
+        html += `<button class="mark-btn" onclick="selfMark('${sec.id}',${qi},0,this)">Not quite (0)</button>`;
+        html += `</div></div>`;
+      }
+      html += `</div>`;
+    });
+  });
+  body.innerHTML = html;
+}
+
+function answerMcq(secId, qi, oi, btn){
+  const sec = sections.find(s=>s.id===secId);
+  const q = sec.questions[qi];
+  if(btn.disabled) return;
+  const container = btn.parentElement;
+  const buttons = container.querySelectorAll('.mcq-opt');
+  buttons.forEach(b=>b.disabled=true);
+  buttons[q.correct].classList.add('correct');
+  if(oi === q.correct){
+    updateScore(secId, q.marks);
+  } else {
+    btn.classList.add('wrong');
+  }
+}
+
+function revealModel(secId, qi){
+  const qid = `${secId}${qi}`;
+  document.getElementById('mb-'+qid).classList.add('show');
+  document.getElementById('sb-'+qid).disabled = true;
+}
+
+function selfMark(secId, qi, marks, btn){
+  const row = btn.parentElement;
+  row.querySelectorAll('.mark-btn').forEach(b=>b.classList.remove('chosen'));
+  btn.classList.add('chosen');
+  if(row.dataset.awarded !== undefined){
+    updateScore(secId, -parseInt(row.dataset.awarded));
+  }
+  row.dataset.awarded = marks;
+  updateScore(secId, marks);
+}
+
+function updateScore(secId, delta){
+  earned += delta;
+  sectionScores[secId].earned += delta;
+  document.getElementById('marksEarned').textContent = earned;
+}
+
+function finishPaper(){
+  clearInterval(timerInterval);
+  document.getElementById('screen-paper').classList.remove('active');
+  document.getElementById('screen-results').classList.add('active');
+  const pct = Math.round((earned/totalMarks)*100);
+  document.getElementById('resultScoreBig').textContent = earned;
+  let stars = pct>=90?'⭐⭐⭐⭐⭐':pct>=75?'⭐⭐⭐⭐':pct>=60?'⭐⭐⭐':pct>=40?'⭐⭐':'⭐';
+  document.getElementById('resultStars').textContent = stars;
+  let msg, sub;
+  if(pct>=90){ msg='Excellent ! 🎉'; sub='Tu connais très bien le français ! Outstanding grasp of the unit.'; }
+  else if(pct>=75){ msg='Très bien ! 👏'; sub='Strong understanding — just a few gaps to polish before the test.'; }
+  else if(pct>=60){ msg='Bon effort ! 💪'; sub='You know a lot — a bit more practice with articles and nationalities will help.'; }
+  else if(pct>=40){ msg='Continue à pratiquer ! 📖'; sub='Review the sections below and try again tomorrow.'; }
+  else { msg="Allons réviser ensemble 🌱"; sub="Revisit the worksheets — you'll improve fast with a little more practice!"; }
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultSub').textContent = sub;
+
+  let bhtml = '';
+  const revise = [];
+  sections.forEach(sec => {
+    const sc = sectionScores[sec.id];
+    bhtml += `<div class="bcard"><div class="bcard-icon">${sec.icon}</div><div class="bcard-score">${sc.earned}/${sc.total}</div><div class="bcard-label">${sec.title.replace(/&amp;/g,'&')}</div></div>`;
+    if(sc.earned/sc.total < 0.6) revise.push(sec.title.replace(/&amp;/g,'&'));
+  });
+  document.getElementById('breakdownRow').innerHTML = bhtml;
+
+  if(revise.length){
+    document.getElementById('reviseBox').style.display = 'block';
+    document.getElementById('reviseList').innerHTML = revise.map(r=>`<div class="revise-item">📌 ${r}</div>`).join('');
+  }
+}
+</script>
+</body>
+</html>

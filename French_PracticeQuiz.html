@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>French Practice Quiz — Grade IV</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Trebuchet MS',Arial,sans-serif;background:linear-gradient(160deg,#eef4ff,#fff8f0);min-height:100vh;}
+.screen{display:none;} .screen.active{display:block;}
+.wrap{max-width:620px;margin:0 auto;padding:24px 18px 50px;}
+
+/* WELCOME */
+.hero{background:linear-gradient(135deg,#0f3d91,#1d4ed8 55%,#e63946);color:white;border-radius:24px;padding:32px 24px;text-align:center;box-shadow:0 8px 28px rgba(15,61,145,0.32);}
+.hero h1{font-size:28px;margin-bottom:8px;}
+.hero p{font-size:14px;opacity:0.92;line-height:1.5;}
+.flag{font-size:44px;margin-bottom:8px;}
+.play-btn{margin-top:22px;width:100%;padding:18px;border:none;border-radius:18px;font-size:19px;font-weight:bold;cursor:pointer;font-family:inherit;background:#ffd166;color:#0f3d91;transition:all .25s;}
+.play-btn:hover{transform:scale(1.03);}
+.howto{background:white;border-radius:18px;padding:18px 20px;margin-top:20px;box-shadow:0 3px 14px rgba(0,0,0,0.08);font-size:14px;color:#444;line-height:1.8;}
+.howto b{color:#0f3d91;}
+
+/* QUIZ SCREEN */
+.quiz-top{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.progress-track{flex:1;height:14px;background:#e2e8f0;border-radius:10px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#1d4ed8,#e63946);border-radius:10px;transition:width .35s ease;}
+.score-chip{background:white;border-radius:50px;padding:7px 16px;font-weight:bold;font-size:14px;color:#0f3d91;box-shadow:0 2px 10px rgba(0,0,0,0.08);white-space:nowrap;}
+.streak-chip{background:#fff3cd;border-radius:50px;padding:7px 14px;font-weight:bold;font-size:13px;color:#b45309;box-shadow:0 2px 10px rgba(0,0,0,0.06);white-space:nowrap;}
+
+.qcard{background:white;border-radius:22px;padding:26px 24px;box-shadow:0 6px 24px rgba(0,0,0,0.09);}
+.qnum{font-size:12px;font-weight:bold;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;}
+.qtext{font-size:19px;font-weight:bold;color:#1a1a1a;line-height:1.5;margin-bottom:20px;}
+.qopts{display:grid;gap:10px;}
+.qopt{padding:14px 16px;border:2.5px solid #e2e8f0;border-radius:14px;font-size:15px;background:white;cursor:pointer;text-align:left;font-family:inherit;transition:all .18s;font-weight:600;display:flex;align-items:center;gap:10px;}
+.qopt:hover:not(:disabled){border-color:#1d4ed8;background:#eff6ff;}
+.qopt:disabled{cursor:default;}
+.qopt.correct{background:#e8f5e9!important;border-color:#43a047!important;color:#1b5e20;}
+.qopt.wrong{background:#ffebee!important;border-color:#e53935!important;color:#b71c1c;}
+.opt-ltr{width:26px;height:26px;border-radius:50%;background:#e2e8f0;color:#555;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.qopt.correct .opt-ltr{background:#43a047;color:white;}
+.qopt.wrong .opt-ltr{background:#e53935;color:white;}
+
+.feedback{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:14px;font-weight:600;display:none;animation:pop .25s;}
+.feedback.show{display:block;}
+.feedback.good{background:#e8f5e9;color:#1b5e20;border-left:4px solid #43a047;}
+.feedback.bad{background:#fff3e0;color:#9a5b00;border-left:4px solid #f59e0b;}
+@keyframes pop{from{transform:scale(0.94);opacity:0}to{transform:scale(1);opacity:1}}
+
+.next-btn{margin-top:18px;width:100%;padding:14px;border:none;border-radius:16px;font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit;background:#1d4ed8;color:white;display:none;}
+.next-btn.show{display:block;}
+.next-btn:hover{background:#1e3fa8;}
+
+/* RESULTS */
+.result-hero{background:linear-gradient(135deg,#0f3d91,#e63946);color:white;border-radius:24px;padding:34px 24px;text-align:center;box-shadow:0 8px 28px rgba(15,61,145,0.32);}
+.result-emoji{font-size:52px;margin-bottom:10px;}
+.result-score{font-size:56px;font-weight:bold;}
+.result-outof{font-size:15px;opacity:0.9;margin-bottom:10px;}
+.result-msg{font-size:20px;font-weight:bold;margin-bottom:6px;}
+.result-sub{font-size:13px;opacity:0.9;line-height:1.6;}
+.result-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;}
+.ra-btn{flex:1;min-width:120px;padding:14px;border:none;border-radius:50px;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit;}
+.ra-btn:hover{transform:scale(1.03);}
+.btn-yellow{background:#ffd166;color:#0f3d91;}
+.btn-white{background:white;color:#0f3d91;}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div class="screen active" id="screen-welcome">
+  <div class="wrap">
+    <div class="hero">
+      <div class="flag">🇫🇷</div>
+      <h1>French Practice Quiz</h1>
+      <p>A fast, fun quiz to get you ready for your unit test — articles, nationalities, plurals, days of the week &amp; more!</p>
+      <button class="play-btn" onclick="startQuiz()">🎮 C'est parti ! Start Quiz</button>
+    </div>
+    <div class="howto">
+      <b>How to play:</b> Answer each question by tapping a choice. You'll see instantly if you got it right — then tap "Next" to keep going. There are <b>18 questions</b>. Try to beat your best streak! 🔥
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="screen-quiz">
+  <div class="wrap">
+    <div class="quiz-top">
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="score-chip">⭐ <span id="scoreNow">0</span></div>
+      <div class="streak-chip">🔥 <span id="streakNow">0</span></div>
+    </div>
+    <div class="qcard">
+      <div class="qnum" id="qnum">Question 1 / 18</div>
+      <div class="qtext" id="qtext"></div>
+      <div class="qopts" id="qopts"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next question →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="screen-results">
+  <div class="wrap">
+    <div class="result-hero">
+      <div class="result-emoji" id="resultEmoji"></div>
+      <div class="result-score" id="resultScore">0</div>
+      <div class="result-outof">out of 18 correct</div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-actions">
+        <button class="ra-btn btn-yellow" onclick="location.reload()">🔄 Play Again</button>
+        <button class="ra-btn btn-white" onclick="location.href='index.html'">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  { q:'C\'est ______ crayon. (a pencil, not specific)', opts:['un','le','la','les'], correct:0, fact:'"Un" = a/an (masculine, not specific).' },
+  { q:'C\'est ______ crayon de Anish. (Anish\'s own pencil)', opts:['un','le','une','des'], correct:1, fact:'"Le" = the (masculine, specific/already known).' },
+  { q:'Ce sont ______ chocolats de Manuel.', opts:['des','un','les','une'], correct:2, fact:'"Les" = the, plural — Manuel\'s specific chocolates.' },
+  { q:'______ mère de Caroline est professeure.', opts:['Un','La','Une','Les'], correct:1, fact:'"La" = the (feminine, specific person — Caroline\'s mother).' },
+  { q:'______ Allemagne est un beau pays.', opts:['Le','La','L\'','Les'], correct:2, fact:'Before a vowel sound, "le/la" shrink to "l\'" — L\'Allemagne!' },
+  { q:'Le Portugal → nationalité masculine ?', opts:['portugais','portugaise','italien','espagnol'], correct:0, fact:'Le Portugal → il est portugais, elle est portugaise.' },
+  { q:'Le Japon → nationalité féminine ?', opts:['japonais','japonaise','chinoise','coréenne'], correct:1, fact:'Add "-e" for feminine: japonais → japonaise.' },
+  { q:'L\'Inde → nationalité masculine ?', opts:['indien','indienne','indou','indais'], correct:0, fact:'L\'Inde → il est indien, elle est indienne.' },
+  { q:'La Suisse → nationalité féminine ?', opts:['suissais','suisse','suissoise','suissienne'], correct:1, fact:'Tricky one! "Suisse" stays the same for masculine AND feminine.' },
+  { q:'Mettez au pluriel : "Le cahier est mince."', opts:['Les cahiers sont minces.','Le cahiers est mince.','Les cahier sont mince.','Les cahiers est minces.'], correct:0, fact:'Plural: le→les, and both the noun and the adjective get an "-s".' },
+  { q:'Mettez au pluriel : "L\'enfant est intelligent."', opts:['Les enfants sont intelligent.','Les enfants sont intelligents.','L\'enfants sont intelligents.','Les enfant sont intelligents.'], correct:1, fact:'"L\'enfant" → "les enfants", and "intelligent" → "intelligents".' },
+  { q:'Corrigez : "Il est américainnes."', opts:['Il est américain.','Il est américaine.','Il est américains.','Il est américaine.'], correct:0, fact:'"Il" is masculine singular, so the nationality must be "américain" — no extra letters!' },
+  { q:'Corrigez : "Vous avons deux voiture."', opts:['Vous avez deux voiture.','Vous avez deux voitures.','Vous avons deux voitures.','Vous as deux voitures.'], correct:1, fact:'"Vous" pairs with "avez" (not avons), and "deux voitures" needs a plural -s.' },
+  { q:'D\'après le texte : Rakesh habite à...', opts:['Delhi','Venise','Paris','Mumbai'], correct:0, fact:'"Rakesh habite à Delhi. Il est indien."' },
+  { q:'D\'après le texte : Sonia est...', opts:['indienne','italienne','française','anglaise'], correct:1, fact:'"Sonia habite à Venise. Elle est italienne."' },
+  { q:'Quel jour de la semaine commence par \'J\' ?', opts:['jeudi','mardi','samedi','lundi'], correct:0, fact:'Jeudi = Thursday, and it starts with a J!' },
+  { q:'Conjuguez "être" : Je ______', opts:['suis','es','est','sommes'], correct:0, fact:'Je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont.' },
+  { q:'Conjuguez "avoir" : Nous ______', opts:['ai','as','avons','ont'], correct:2, fact:'J\'ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont.' }
+];
+
+let idx = 0, score = 0, streak = 0, bestStreak = 0;
+
+function startQuiz(){
+  document.getElementById('screen-welcome').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[idx];
+  document.getElementById('qnum').textContent = `Question ${idx+1} / ${QUESTIONS.length}`;
+  document.getElementById('qtext').textContent = q.q;
+  document.getElementById('progressFill').style.width = (idx/QUESTIONS.length*100)+'%';
+  document.getElementById('scoreNow').textContent = score;
+  document.getElementById('streakNow').textContent = streak;
+  const optsEl = document.getElementById('qopts');
+  optsEl.innerHTML = '';
+  q.opts.forEach((opt, oi) => {
+    const ltr = String.fromCharCode(65+oi);
+    const btn = document.createElement('button');
+    btn.className = 'qopt';
+    btn.innerHTML = `<span class="opt-ltr">${ltr}</span><span>${opt}</span>`;
+    btn.onclick = () => answer(oi, btn);
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('feedback').classList.remove('show','good','bad');
+  document.getElementById('nextBtn').classList.remove('show');
+}
+
+function answer(oi, btn){
+  const q = QUESTIONS[idx];
+  const buttons = document.querySelectorAll('.qopt');
+  buttons.forEach(b=>b.disabled=true);
+  buttons[q.correct].classList.add('correct');
+  const fb = document.getElementById('feedback');
+  if(oi === q.correct){
+    score++; streak++; bestStreak = Math.max(bestStreak, streak);
+    fb.className = 'feedback show good';
+    fb.textContent = '✅ Bravo ! ' + q.fact;
+  } else {
+    streak = 0;
+    btn.classList.add('wrong');
+    fb.className = 'feedback show bad';
+    fb.textContent = '💡 Pas tout à fait — ' + q.fact;
+  }
+  document.getElementById('scoreNow').textContent = score;
+  document.getElementById('streakNow').textContent = streak;
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('nextBtn').textContent = idx === QUESTIONS.length-1 ? '🏁 See my results' : 'Next question →';
+}
+
+function nextQuestion(){
+  idx++;
+  if(idx >= QUESTIONS.length){
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function finishQuiz(){
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-results').classList.add('active');
+  const pct = Math.round(score/QUESTIONS.length*100);
+  document.getElementById('resultScore').textContent = score;
+  let emoji, msg, sub;
+  if(pct>=90){ emoji='🏆'; msg='Champion du français !'; sub=`Best streak: ${bestStreak} in a row. You're ready for the unit test!`; }
+  else if(pct>=70){ emoji='🌟'; msg='Super travail !'; sub=`Best streak: ${bestStreak} in a row. A little more revision and you'll ace the test.`; }
+  else if(pct>=50){ emoji='👍'; msg='Bon effort !'; sub=`Best streak: ${bestStreak} in a row. Try the quiz again to boost your score.`; }
+  else { emoji='🌱'; msg='Continue à pratiquer !'; sub='Revisit the worksheets and try again — you\'ll get better fast!'; }
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultSub').textContent = sub;
+}
+</script>
+</body>
+</html>
