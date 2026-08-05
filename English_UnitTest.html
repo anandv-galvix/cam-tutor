@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Unit Test — Cambridge Primary Stage 5</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Trebuchet MS',Arial,sans-serif;background:#fffdf5;min-height:100vh;}
+.screen{display:none;} .screen.active{display:block;}
+
+/* WELCOME */
+.welcome-wrap{max-width:860px;margin:0 auto;padding:28px 20px;}
+.welcome-header{background:linear-gradient(135deg,#6d28d9 0%,#8b5cf6 55%,#a78bfa 100%);color:white;border-radius:20px;padding:28px 24px;text-align:center;margin-bottom:26px;box-shadow:0 6px 24px rgba(109,40,217,0.3);}
+.welcome-header h1{font-size:26px;margin-bottom:6px;}
+.welcome-header p{font-size:14px;opacity:0.9;}
+.unit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.unit-card{background:white;border-radius:16px;padding:18px 14px;box-shadow:0 3px 14px rgba(0,0,0,0.08);text-align:center;border:3px solid transparent;}
+.uc-icon{font-size:36px;margin-bottom:8px;}
+.uc-title{font-size:13px;font-weight:bold;color:#222;margin-bottom:4px;line-height:1.4;}
+.uc-sub{font-size:11px;color:#888;}
+.info-strips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+.istrip{flex:1;min-width:100px;background:white;border-radius:14px;padding:13px 10px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,0.07);}
+.istrip-icon{font-size:22px;margin-bottom:5px;}
+.istrip-t{font-size:13px;font-weight:bold;color:#333;}
+.istrip-s{font-size:11px;color:#888;margin-top:2px;}
+.start-btn{width:100%;padding:16px;border:none;border-radius:16px;font-size:18px;font-weight:bold;cursor:pointer;font-family:inherit;background:#6d28d9;color:white;transition:all 0.25s;}
+.start-btn:hover{background:#5b21b6;transform:scale(1.02);}
+
+/* TEST SCREEN */
+.paper-wrap{max-width:860px;margin:0 auto;padding:0 16px 40px;}
+.paper-top-bar{background:linear-gradient(135deg,#6d28d9,#8b5cf6);color:white;padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:100;box-shadow:0 4px 12px rgba(109,40,217,0.3);}
+.paper-title-block{flex:1;}
+.paper-title-block h2{font-size:17px;margin-bottom:2px;}
+.paper-title-block p{font-size:12px;opacity:0.85;}
+.timer-block{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.18);border-radius:50px;padding:8px 16px;}
+.timer-num{font-size:22px;font-weight:bold;font-family:'Courier New',monospace;min-width:54px;}
+.timer-num.warn{color:#fff176;}
+.timer-num.danger{color:#ff6b6b;animation:blink 0.6s infinite alternate;}
+@keyframes blink{from{opacity:1}to{opacity:0.4}}
+.marks-block{background:rgba(255,255,255,0.18);border-radius:50px;padding:8px 16px;font-size:14px;font-weight:bold;}
+
+.section-header{border-radius:14px;padding:14px 20px;margin:22px 0 14px;color:white;display:flex;align-items:center;gap:10px;}
+.sec-a{background:linear-gradient(135deg,#2563eb,#60a5fa);}
+.sec-b{background:linear-gradient(135deg,#7c3aed,#a78bfa);}
+.sec-c{background:linear-gradient(135deg,#15803d,#4ade80);}
+.sec-d{background:linear-gradient(135deg,#0f766e,#2dd4bf);}
+.sec-icon{font-size:28px;}
+.sec-info h3{font-size:16px;margin-bottom:2px;}
+.sec-info p{font-size:12px;opacity:0.85;}
+
+.passage-box{background:white;border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,0.07);border-left:5px solid #8b5cf6;}
+.passage-title{font-size:17px;font-weight:bold;color:#4c1d95;margin-bottom:10px;}
+.passage-line{display:flex;gap:12px;font-size:14px;line-height:1.7;color:#333;padding:1px 0;}
+.passage-line .ln{color:#aaa;font-size:11px;min-width:20px;text-align:right;flex-shrink:0;padding-top:3px;}
+.passage-line.sub{font-weight:bold;color:#4c1d95;margin-top:6px;}
+
+.question-block{background:white;border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,0.07);}
+.q-label{font-size:12px;font-weight:bold;color:#888;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.mark-badge{background:#f3e8ff;color:#6d28d9;padding:2px 9px;border-radius:20px;font-size:11px;}
+.q-text{font-size:16px;font-weight:bold;color:#1a1a1a;margin-bottom:14px;line-height:1.6;}
+
+.mcq-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mcq-opt{padding:11px 14px;border:2.5px solid #e0e0e0;border-radius:12px;font-size:14px;background:white;cursor:pointer;text-align:left;font-family:inherit;transition:all 0.2s;font-weight:500;display:flex;align-items:flex-start;gap:9px;}
+.mcq-opt:hover:not(:disabled){border-color:#6d28d9;background:#f5f3ff;}
+.mcq-opt:disabled{cursor:default;}
+.opt-ltr{width:24px;height:24px;border-radius:50%;background:#e0e0e0;color:#555;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;}
+.mcq-opt.correct{background:#e8f5e9!important;border-color:#43a047!important;}
+.mcq-opt.correct .opt-ltr{background:#43a047;color:white;}
+.mcq-opt.wrong{background:#ffebee!important;border-color:#e53935!important;}
+.mcq-opt.wrong .opt-ltr{background:#e53935;color:white;}
+
+.answer-textarea{width:100%;border:2px solid #e0e0e0;border-radius:12px;padding:12px 14px;font-size:14px;font-family:inherit;resize:vertical;min-height:70px;outline:none;transition:border-color 0.2s;}
+.answer-textarea:focus{border-color:#6d28d9;}
+.answer-textarea.large{min-height:170px;}
+.submit-answer-btn{margin-top:10px;padding:10px 22px;border:none;border-radius:50px;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit;background:#6d28d9;color:white;transition:all 0.2s;}
+.submit-answer-btn:hover{background:#5b21b6;}
+.submit-answer-btn:disabled{background:#bdbdbd;cursor:default;}
+.model-answer-box{background:#fefce8;border-radius:12px;padding:14px 16px;margin-top:12px;border-left:4px solid #f59e0b;display:none;animation:fadeIn 0.3s;}
+.model-answer-box.show{display:block;}
+.model-header{font-size:12px;font-weight:bold;color:#b45309;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}
+.model-text{font-size:14px;color:#333;line-height:1.7;white-space:pre-line;}
+.self-mark-row{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.self-mark-label{font-size:13px;font-weight:bold;color:#555;}
+.mark-btn{padding:7px 16px;border:2px solid #ccc;border-radius:50px;background:white;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit;transition:all 0.2s;}
+.mark-btn:hover{border-color:#6d28d9;background:#f5f3ff;color:#6d28d9;}
+.mark-btn.chosen{background:#6d28d9;color:white;border-color:#6d28d9;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.finish-bar{background:white;border-top:1px solid #e0e0e0;padding:18px 20px;text-align:center;margin-top:20px;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.07);}
+.finish-btn{padding:14px 36px;border:none;border-radius:16px;font-size:17px;font-weight:bold;cursor:pointer;font-family:inherit;background:#2e7d32;color:white;transition:all 0.25s;margin:0 6px;}
+.finish-btn:hover{background:#1b5e20;transform:scale(1.03);}
+.print-btn{padding:14px 28px;border:none;border-radius:16px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;background:#546e7a;color:white;transition:all 0.25s;margin:0 6px;}
+.print-btn:hover{background:#37474f;}
+
+/* RESULTS */
+.results-wrap{max-width:860px;margin:0 auto;padding:28px 20px;}
+.result-hero{background:linear-gradient(135deg,#6d28d9,#8b5cf6);color:white;border-radius:20px;padding:32px 24px;text-align:center;margin-bottom:22px;box-shadow:0 6px 24px rgba(109,40,217,0.3);}
+.result-stars{font-size:48px;margin-bottom:10px;}
+.result-score-big{font-size:68px;font-weight:bold;line-height:1;}
+.result-out-of{font-size:16px;opacity:0.9;margin:6px 0 12px;}
+.result-msg{font-size:22px;font-weight:bold;margin-bottom:6px;}
+.result-sub{font-size:14px;opacity:0.9;line-height:1.6;}
+.breakdown{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px;}
+.bcard{flex:1;min-width:130px;background:white;border-radius:16px;padding:18px 14px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.bcard-icon{font-size:28px;margin-bottom:6px;}
+.bcard-score{font-size:26px;font-weight:bold;color:#6d28d9;}
+.bcard-label{font-size:12px;color:#888;margin-top:4px;}
+.revise-box{background:white;border-radius:16px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.07);margin-bottom:20px;}
+.revise-title{font-size:16px;font-weight:bold;color:#333;margin-bottom:14px;}
+.revise-item{background:#f5f3ff;border-radius:10px;padding:10px 14px;margin-bottom:8px;border-left:4px solid #8b5cf6;font-size:14px;color:#555;}
+.results-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.ra-btn{flex:1;min-width:130px;padding:13px 18px;border:none;border-radius:50px;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit;transition:all 0.25s;text-align:center;}
+.ra-btn:hover{transform:scale(1.04);}
+.btn-green{background:#43a047;color:white;}
+.btn-purple{background:#6d28d9;color:white;}
+.btn-grey{background:#546e7a;color:white;}
+
+@media print {
+  .paper-top-bar,.section-header,.submit-answer-btn,.self-mark-row,.finish-bar,.model-answer-box { display: none !important; }
+  body{background:white;}
+  .paper-wrap{padding:0;max-width:100%;}
+  .question-block,.passage-box{border:1px solid #ccc;box-shadow:none;break-inside:avoid;margin-bottom:10px;}
+  .mcq-opts{display:block;}
+  .mcq-opt{border:1px solid #999;margin-bottom:4px;}
+  .answer-textarea{border:1px solid #999;min-height:60px;}
+  .print-section-header{display:block!important;}
+}
+.print-section-header{display:none;font-size:16px;font-weight:bold;margin:18px 0 8px;border-bottom:2px solid #333;padding-bottom:6px;}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div class="screen active" id="screen-welcome">
+  <div class="welcome-wrap">
+    <div class="welcome-header">
+      <h1>📖 Cambridge Primary English</h1>
+      <p>Unit Test — Paper 1 (Non-Fiction) &amp; Paper 2 (Fiction) &nbsp;|&nbsp; Stage 5 pattern</p>
+    </div>
+    <div class="unit-grid">
+      <div class="unit-card"><div class="uc-icon">🐝</div><div class="uc-title">Paper 1<br>Non-Fiction Reading</div><div class="uc-sub">12 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">✍️</div><div class="uc-title">Paper 1<br>Directed Writing</div><div class="uc-sub">8 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">🚪</div><div class="uc-title">Paper 2<br>Fiction Reading</div><div class="uc-sub">18 marks</div></div>
+      <div class="unit-card"><div class="uc-icon">📝</div><div class="uc-title">Paper 2<br>Directed Writing</div><div class="uc-sub">12 marks</div></div>
+    </div>
+    <div class="info-strips">
+      <div class="istrip"><div class="istrip-icon">📝</div><div class="istrip-t">50 marks</div><div class="istrip-s">total</div></div>
+      <div class="istrip"><div class="istrip-icon">⏱️</div><div class="istrip-t">100 min</div><div class="istrip-s">time limit</div></div>
+      <div class="istrip"><div class="istrip-icon">❓</div><div class="istrip-t">4 sections</div><div class="istrip-s">2 papers</div></div>
+    </div>
+    <button class="start-btn" onclick="startPaper()">🚀 Start Unit Test</button>
+  </div>
+</div>
+
+<!-- TEST -->
+<div class="screen" id="screen-paper">
+  <div class="paper-top-bar">
+    <div class="paper-title-block">
+      <h2>English Unit Test</h2>
+      <p>Paper 1: Non-Fiction &amp; Paper 2: Fiction</p>
+    </div>
+    <div class="timer-block">⏱️ <span class="timer-num" id="timerNum">100:00</span></div>
+    <div class="marks-block">🏆 <span id="marksEarned">0</span> / 50</div>
+  </div>
+  <div class="paper-wrap" id="paperBody"></div>
+  <div class="finish-bar">
+    <button class="finish-btn" onclick="finishPaper()">✅ Finish &amp; See My Score</button>
+    <button class="print-btn" onclick="window.print()">🖨️ Print Paper</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="screen-results">
+  <div class="results-wrap">
+    <div class="result-hero">
+      <div class="result-stars" id="resultStars"></div>
+      <div class="result-score-big" id="resultScoreBig">0</div>
+      <div class="result-out-of">out of 50 marks</div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="result-sub" id="resultSub"></div>
+    </div>
+    <div class="breakdown" id="breakdownRow"></div>
+    <div class="revise-box" id="reviseBox" style="display:none;">
+      <div class="revise-title">📚 Worth revising</div>
+      <div id="reviseList"></div>
+    </div>
+    <div class="results-actions">
+      <button class="ra-btn btn-green" onclick="location.reload()">🔄 Try Again</button>
+      <button class="ra-btn btn-purple" onclick="window.print()">🖨️ Print Results</button>
+      <button class="ra-btn btn-grey" onclick="location.href='index.html'">🏠 Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── PASSAGES ──────────────────────────────────────────────
+const beesPassage = { title:'Built by Bees', lines:[
+  'Honeybees build some of the most remarkable homes in the natural world. A single beehive can contain as many as sixty thousand bees, all living and working together like one giant, buzzing city.',
+  '__SUB__Walls of Wax',
+  'Worker bees make the inside of the hive from a material called beeswax, which they produce from special glands in their own bodies. They shape the wax into hundreds of tiny six-sided rooms called cells. These hexagon-shaped cells fit together perfectly, wasting no space at all, and are strong enough to hold heavy, sticky honey without collapsing.',
+  '__SUB__Dancing Directions',
+  'When a bee finds a good source of flowers, it flies back to the hive and performs a "waggle dance" for the other bees. By moving in a figure-of-eight pattern and shaking its body, the bee tells its sisters exactly which direction to fly in, and how far away the flowers are. Scientists have studied this dance for years, and it is still one of the most extraordinary forms of animal communication ever discovered.',
+  '__SUB__Guards at the Door',
+  'Not every bee is allowed to enter the hive freely. Guard bees stand at the entrance, checking the scent of every bee that tries to come in. If a stranger bee, or an insect from another colony, attempts to sneak inside, the guards will block the entrance or chase it away. This keeps the colony\'s food and young bees safe from thieves.',
+  'Did you know? A single bee will only make about one twelfth of a teaspoon of honey in its entire lifetime, which is why it takes the work of thousands of bees to fill just one jar.'
+]};
+
+const miaPassage = { title:'The Door in the Willow Tree', lines:[
+  'Mia had walked past the old willow tree every day on her way to school, but she had never noticed the tiny wooden door at its base. It was no bigger than a shoebox, painted a faded green, with a brass handle the size of a button.',
+  'She crouched down and peered closer. Her heart began to thump. Should she knock? Mia glanced over her shoulder. The street was empty except for a ginger cat watching her from a low wall, its tail flicking lazily.',
+  '"It\'s probably just decoration," Mia whispered to herself, even though she didn\'t believe it for a second.',
+  'She reached out and turned the tiny handle. To her surprise, it twisted easily, and the little door swung open with a soft creak. Instead of tree roots and soil, Mia saw a narrow staircase spiralling down into a warm, golden light.',
+  'A voice, small and crackly like an old radio, floated up from below.',
+  '"Well," it said, "are you coming in, or are you just going to stand there letting all the warm air out?"',
+  'Mia\'s mouth went dry. Part of her wanted to run straight home. But a bigger part of her — the part that had always wondered what might be hiding at the bottom of gardens and behind old doors — took a step forward instead.',
+  'She took a deep breath, and climbed inside.'
+]};
+
+// ── QUESTION DATA ──────────────────────────────────────────
+const sections = [
+  { id:'a', label:'Paper 1 · Section A', title:'Non-Fiction Reading', icon:'🐝', cls:'sec-a', passage: beesPassage,
+    questions:[
+      { type:'short', marks:1, text:'Find and copy ONE word that means "extremely impressive or unusual."', model:'remarkable' },
+      { type:'mcq', marks:1, text:'Tick one box. The writer compares the hive to a city to show us that it is...',
+        options:['dangerous to visit','busy, with bees working together','old-fashioned','empty for most of the year'], correct:1 },
+      { type:'short', marks:1, text:'Find and copy the word that names the shape of the cells bees build.', model:'hexagon (six-sided)' },
+      { type:'short', marks:2, text:'Tick TWO reasons the text gives for why hexagon-shaped cells are useful: (a) they waste no space (b) they are easy to paint (c) they are strong enough to hold honey (d) they help bees fly faster (e) they keep the hive cool. Write your two letters.',
+        model:'(a) they waste no space, and (c) they are strong enough to hold honey.' },
+      { type:'short', marks:2, text:'What TWO pieces of information does the waggle dance tell other bees?',
+        model:'Which direction to fly in, and how far away the flowers are.' },
+      { type:'short', marks:1, text:'Find and copy a phrase that shows scientists think the waggle dance is amazing.', model:'"one of the most extraordinary forms of animal communication ever discovered"' },
+      { type:'short', marks:2, text:'Complete: in "Dancing Directions", what does the pronoun "it" refer to (as in "it flies back")? And what does "its" refer to (as in "its body")?',
+        model:'it = the bee; its = the bee\'s' },
+      { type:'short', marks:1, text:'Give ONE word from "Guards at the Door" that tells us guard bees check other bees using their sense of smell.', model:'scent' },
+      { type:'short', marks:1, text:'Why do you think the writer uses the word "sneak" instead of a word like "enter"?',
+        model:'"Sneak" makes it sound sly and dishonest, showing the intruder is trying not to be noticed — unlike a bee that is properly allowed in.' }
+    ]
+  },
+  { id:'b', label:'Paper 1 · Section B', title:'Non-Fiction Directed Writing', icon:'✍️', cls:'sec-b',
+    questions:[
+      { type:'extended', marks:8, text:'Write an article for a children\'s nature magazine about an animal home you find fascinating (real, like a beehive, or one you imagine). Think about: what the home looks like, how the animal builds or uses it, and what makes it special. Write about 60–100 words.',
+        model:'Look for: a clear description of the home, how it is built or used, one special/surprising detail, organised paragraphs and interesting vocabulary. (8 marks: 4 for content, 4 for language & organisation.)' }
+    ]
+  },
+  { id:'c', label:'Paper 2 · Section A', title:'Fiction Reading', icon:'🚪', cls:'sec-c', passage: miaPassage,
+    questions:[
+      { type:'short', marks:1, text:'Find and copy ONE word from the first paragraph that means "not brightly coloured."', model:'faded' },
+      { type:'mcq', marks:1, text:'Tick one box. The phrase "no bigger than a shoebox" is used to show us that the door was...',
+        options:['very old','extremely small','well hidden','broken'], correct:1 },
+      { type:'short', marks:2, text:'"Her heart began to thump." What does this phrase tell us about how Mia was feeling?',
+        model:'She was nervous, scared or excited — her heart was racing because of the strange situation.' },
+      { type:'short', marks:1, text:'Give one word or phrase that shows Mia checked no one else was around.', model:'"glanced over her shoulder"' },
+      { type:'short', marks:2, text:'Why does Mia say "It\'s probably just decoration" even though she doesn\'t believe it?',
+        model:'She is trying to convince herself so she won\'t feel scared, or because she doesn\'t want to admit something strange is happening.' },
+      { type:'mcq', marks:1, text:'Tick one box. This moment tells us Mia is feeling...',
+        options:['bored','nervous, but curious','angry','confident'], correct:1 },
+      { type:'short', marks:1, text:'Find and copy a group of words that shows the door was not what Mia expected.', model:'"Instead of tree roots and soil, Mia saw a narrow staircase"' },
+      { type:'short', marks:1, text:'The writer uses the word "Instead" here. What does this word tell us is about to happen?',
+        model:'It tells us that something surprising or different from what Mia expected is about to be described.' },
+      { type:'short', marks:2, text:'Give TWO things the description of the voice tells us about the speaker.',
+        model:'It sounds small and crackly, like an old radio; it can talk; it seems playful, cheeky or impatient.' },
+      { type:'short', marks:2, text:'Which TWO techniques does the writer use in this part of the story: simile, rhyme, alliteration, direct speech, onomatopoeia?',
+        model:'Simile ("like an old radio") and direct speech (the voice\'s actual words in quotation marks).' },
+      { type:'short', marks:2, text:'Number these events 1–4 in the order they happen: "Mia turns the door handle", "Mia notices the tiny door", "A voice speaks to Mia", "Mia climbs inside".',
+        model:'1. Mia notices the tiny door  2. Mia turns the door handle  3. A voice speaks to Mia  4. Mia climbs inside' },
+      { type:'short', marks:2, text:'Do you think Mia is brave, or curious? Give ONE quotation from the text and explain why it supports your opinion.',
+        model:'Either opinion is fine if backed by a quotation. E.g. "took a step forward instead" shows she chooses to act despite being scared, supporting "brave".' }
+    ]
+  },
+  { id:'d', label:'Paper 2 · Section B', title:'Fiction Directed Writing', icon:'📝', cls:'sec-d',
+    questions:[
+      { type:'extended', marks:12, text:'Imagine Mia continues down the staircase. Write the next part of the story. Think about: what Mia sees and feels as she goes further down, who or what she meets at the bottom, what the voice says to her, and how the story might end. Write about 120–150 words.',
+        model:'Look for: an imaginative continuation that follows on logically, includes the voice\'s speech, uses descriptive language, and has clear sentences and punctuation. (12 marks: 6 for content & structure, 6 for language & accuracy.)' }
+    ]
+  }
+];
+
+let totalMarks = 0;
+sections.forEach(s => s.questions.forEach(q => totalMarks += q.marks));
+let earned = 0;
+const sectionScores = {};
+sections.forEach(s => sectionScores[s.id] = {earned:0, total: s.questions.reduce((a,q)=>a+q.marks,0)});
+
+let timerSeconds = 100*60;
+let timerInterval = null;
+
+function startPaper(){
+  renderPaper();
+  document.getElementById('screen-welcome').classList.remove('active');
+  document.getElementById('screen-paper').classList.add('active');
+  timerInterval = setInterval(tick, 1000);
+}
+
+function tick(){
+  timerSeconds--;
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  const el = document.getElementById('timerNum');
+  el.textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  el.classList.remove('warn','danger');
+  if(timerSeconds<=300) el.classList.add('danger');
+  else if(timerSeconds<=600) el.classList.add('warn');
+  if(timerSeconds<=0){ clearInterval(timerInterval); finishPaper(); }
+}
+
+function renderPassage(p){
+  let html = `<div class="passage-box"><div class="passage-title">${p.title}</div>`;
+  p.lines.forEach(line=>{
+    if(line.startsWith('__SUB__')){
+      html += `<div class="passage-line sub">${line.replace('__SUB__','')}</div>`;
+    } else {
+      html += `<div class="passage-line"><span>${line}</span></div>`;
+    }
+  });
+  html += `</div>`;
+  return html;
+}
+
+function renderPaper(){
+  const body = document.getElementById('paperBody');
+  let html = '';
+  sections.forEach((sec, si) => {
+    html += `<div class="print-section-header">${sec.label}: ${sec.title}</div>`;
+    html += `<div class="section-header ${sec.cls}"><div class="sec-icon">${sec.icon}</div><div class="sec-info"><h3>${sec.label}: ${sec.title}</h3><p>${sec.questions.reduce((a,q)=>a+q.marks,0)} marks</p></div></div>`;
+    if(sec.passage) html += renderPassage(sec.passage);
+    sec.questions.forEach((q, qi) => {
+      const qid = `${sec.id}${qi}`;
+      html += `<div class="question-block" id="qb-${qid}">`;
+      html += `<div class="q-label">Question ${qi+1} <span class="mark-badge">${q.marks} mark${q.marks>1?'s':''}</span></div>`;
+      html += `<div class="q-text">${q.text}</div>`;
+      if(q.type === 'mcq'){
+        html += `<div class="mcq-opts">`;
+        q.options.forEach((opt, oi) => {
+          const ltr = String.fromCharCode(65+oi);
+          html += `<button class="mcq-opt" onclick="answerMcq('${sec.id}',${qi},${oi},this)"><span class="opt-ltr">${ltr}</span><span>${opt}</span></button>`;
+        });
+        html += `</div>`;
+      } else {
+        const large = q.type === 'extended' ? ' large' : '';
+        html += `<textarea class="answer-textarea${large}" id="ta-${qid}" placeholder="Type your answer here..."></textarea>`;
+        html += `<button class="submit-answer-btn" id="sb-${qid}" onclick="revealModel('${sec.id}',${qi})">Show Model Answer</button>`;
+        html += `<div class="model-answer-box" id="mb-${qid}"><div class="model-header">✅ Model Answer</div><div class="model-text">${q.model}</div>`;
+        html += `<div class="self-mark-row"><span class="self-mark-label">How did you do?</span>`;
+        html += `<button class="mark-btn" onclick="selfMark('${sec.id}',${qi},${q.marks},this)">Full marks (${q.marks})</button>`;
+        if(q.marks>1) html += `<button class="mark-btn" onclick="selfMark('${sec.id}',${qi},${Math.ceil(q.marks/2)},this)">Partly right (${Math.ceil(q.marks/2)})</button>`;
+        html += `<button class="mark-btn" onclick="selfMark('${sec.id}',${qi},0,this)">Not quite (0)</button>`;
+        html += `</div></div>`;
+      }
+      html += `</div>`;
+    });
+  });
+  body.innerHTML = html;
+}
+
+function answerMcq(secId, qi, oi, btn){
+  const sec = sections.find(s=>s.id===secId);
+  const q = sec.questions[qi];
+  if(btn.disabled) return;
+  const container = btn.parentElement;
+  const buttons = container.querySelectorAll('.mcq-opt');
+  buttons.forEach(b=>b.disabled=true);
+  buttons[q.correct].classList.add('correct');
+  if(oi === q.correct){
+    updateScore(secId, q.marks);
+  } else {
+    btn.classList.add('wrong');
+  }
+}
+
+function revealModel(secId, qi){
+  const qid = `${secId}${qi}`;
+  document.getElementById('mb-'+qid).classList.add('show');
+  document.getElementById('sb-'+qid).disabled = true;
+}
+
+function selfMark(secId, qi, marks, btn){
+  const row = btn.parentElement;
+  row.querySelectorAll('.mark-btn').forEach(b=>b.classList.remove('chosen'));
+  btn.classList.add('chosen');
+  if(row.dataset.awarded !== undefined){
+    updateScore(secId, -parseInt(row.dataset.awarded));
+  }
+  row.dataset.awarded = marks;
+  updateScore(secId, marks);
+}
+
+function updateScore(secId, delta){
+  earned += delta;
+  sectionScores[secId].earned += delta;
+  document.getElementById('marksEarned').textContent = earned;
+}
+
+function finishPaper(){
+  clearInterval(timerInterval);
+  document.getElementById('screen-paper').classList.remove('active');
+  document.getElementById('screen-results').classList.add('active');
+  const pct = Math.round((earned/totalMarks)*100);
+  document.getElementById('resultScoreBig').textContent = earned;
+  let stars = pct>=90?'⭐⭐⭐⭐⭐':pct>=75?'⭐⭐⭐⭐':pct>=60?'⭐⭐⭐':pct>=40?'⭐⭐':'⭐';
+  document.getElementById('resultStars').textContent = stars;
+  let msg, sub;
+  if(pct>=90){ msg='Outstanding! 🎉'; sub='You have a brilliant grasp of both papers!'; }
+  else if(pct>=75){ msg='Great job! 👏'; sub='Strong understanding — just a few gaps to polish.'; }
+  else if(pct>=60){ msg='Good effort! 💪'; sub='You know a lot — a bit more practice will help.'; }
+  else if(pct>=40){ msg='Keep practising! 📖'; sub='Review the sections below and try again.'; }
+  else { msg="Let's go over this together 🌱"; sub="Revisit the passages — you'll improve fast with practice!"; }
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultSub').textContent = sub;
+
+  let bhtml = '';
+  const revise = [];
+  sections.forEach(sec => {
+    const sc = sectionScores[sec.id];
+    bhtml += `<div class="bcard"><div class="bcard-icon">${sec.icon}</div><div class="bcard-score">${sc.earned}/${sc.total}</div><div class="bcard-label">${sec.title}</div></div>`;
+    if(sc.earned/sc.total < 0.6) revise.push(sec.title);
+  });
+  document.getElementById('breakdownRow').innerHTML = bhtml;
+
+  if(revise.length){
+    document.getElementById('reviseBox').style.display = 'block';
+    document.getElementById('reviseList').innerHTML = revise.map(r=>`<div class="revise-item">📌 ${r}</div>`).join('');
+  }
+}
+</script>
+</body>
+</html>
